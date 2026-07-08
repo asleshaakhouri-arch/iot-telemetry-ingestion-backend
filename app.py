@@ -24,6 +24,8 @@ class TelemetryHandler(BaseHTTPRequestHandler):
         # Route A: Handle incoming data from the device
         if parsed_url.path == "/log":
             query_params = parse_qs(parsed_url.query)
+            
+            # Extract parameters safely with clean indexing fallback
             device_name = query_params.get("device", ["Unknown"])[0]
             temperature = query_params.get("temp", [0.0])[0]
             voltage = query_params.get("volt", [0.0])[0]
@@ -39,9 +41,10 @@ class TelemetryHandler(BaseHTTPRequestHandler):
             self.send_header("Content-type", "text/plain")
             self.end_headers()
             self.wfile.write(b"Data logged successfully!")
+            print(f" Saved Database Record: {device_name} | Temp: {temperature}C | Volt: {voltage}V")
             return
 
-        # Route B: Home page dashboard
+        # Route B: Active Real-Time Diagnostics Panel Dashboard
         self.send_response(200)
         self.send_header("Content-type", "text/html")
         self.end_headers()
@@ -56,12 +59,12 @@ class TelemetryHandler(BaseHTTPRequestHandler):
         for row in rows:
             table_rows += f"<tr><td>{row[0]}</td><td>{row[1]}</td><td>{row[2]}&deg;C</td><td>{row[3]}V</td></tr>"
             
-        # Clean HTML presentation without conflicting Python syntax brackets
         html_dashboard = """
         <!DOCTYPE html>
         <html>
         <head>
             <title>IoT Telemetry Dashboard</title>
+            <meta http-equiv="refresh" content="3">
             <style>
                 body { font-family: 'Segoe UI', Arial, sans-serif; margin: 40px; background-color: #f4f7f6; color: #333; }
                 .container { max-width: 900px; margin: 0 auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
@@ -75,7 +78,7 @@ class TelemetryHandler(BaseHTTPRequestHandler):
         <body>
             <div class="container">
                 <h2> Live IoT Telemetry Logs</h2>
-                <p>Refresh this page to see new incoming entries from your devices.</p>
+                <p>Dashboard is live-streaming. Page auto-refreshes every 3 seconds.</p>
                 <table>
                     <thead>
                         <tr><th>Timestamp</th><th>Device ID</th><th>Temperature</th><th>Voltage</th></tr>
